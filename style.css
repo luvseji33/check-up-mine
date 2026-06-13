@@ -1,25 +1,63 @@
+@font-face {
+    font-family: 'MaruBuri';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-ExtraLight.woff2) format('woff2');
+    font-weight: 200;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'MaruBuri';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2) format('woff2');
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'MaruBuri';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'MaruBuri';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2) format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'MaruBuri';
+    src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2) format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root {
-    --primary-color: #4f46e5;
-    --primary-hover: #4338ca;
-    --bg-color: #f3f4f6;
-    --card-bg: rgba(255, 255, 255, 0.85);
-    --text-main: #1f2937;
-    --text-muted: #6b7280;
-    --border-color: #e5e7eb;
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    /* 마카롱 파스텔 테마 색상 */
+    --primary-color: #ffb7b2; /* 부드러운 핑크 */
+    --primary-hover: #ff9a9e;
+    --bg-color: #fcf9f9;
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --text-main: #5c4d5c; /* 진한 파스텔 브라운/보라 */
+    --text-muted: #9e8e9e;
+    --border-color: #fbe3e3;
+    --shadow-sm: 0 2px 4px 0 rgba(255, 183, 178, 0.1);
+    --shadow-md: 0 8px 16px -4px rgba(255, 183, 178, 0.2), 0 4px 8px -4px rgba(255, 183, 178, 0.1);
+    --shadow-lg: 0 15px 30px -5px rgba(255, 183, 178, 0.3), 0 8px 10px -6px rgba(255, 183, 178, 0.15);
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'MaruBuri', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
-    background: linear-gradient(135deg, #f6f8fd 0%, #f1f5f9 100%);
+    /* 부드러운 마카롱 솜사탕 그라데이션 */
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
     color: var(--text-main);
     min-height: 100vh;
     display: flex;
@@ -29,31 +67,32 @@ body {
 
 #app {
     width: 100%;
-    max-width: 480px;
+    max-width: 520px;
     padding: 20px;
 }
 
 .container {
     background: var(--card-bg);
-    backdrop-filter: blur(12px);
-    border-radius: 24px;
+    backdrop-filter: blur(16px);
+    border-radius: 30px;
     padding: 40px 30px;
     box-shadow: var(--shadow-lg);
-    border: 1px solid rgba(255,255,255,0.5);
-    animation: fadeIn 0.5s ease-out;
+    border: 2px solid #ffffff;
+    animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 h1 {
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 700;
     text-align: center;
     margin-bottom: 8px;
     color: var(--text-main);
+    letter-spacing: -0.5px;
 }
 
 p.subtitle {
@@ -70,72 +109,85 @@ p.subtitle {
 label {
     display: block;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     margin-bottom: 8px;
     color: var(--text-main);
 }
 
 input {
     width: 100%;
-    padding: 12px 16px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 2px solid var(--border-color);
     background: #fff;
     font-size: 15px;
-    transition: all 0.2s ease;
+    color: var(--text-main);
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
 }
 
 input:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    box-shadow: 0 0 0 4px rgba(255, 183, 178, 0.2);
+    transform: translateY(-1px);
 }
 
 button {
     width: 100%;
-    padding: 14px;
+    padding: 16px;
     background: var(--primary-color);
     color: white;
     border: none;
-    border-radius: 12px;
+    border-radius: 16px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: var(--shadow-md);
 }
 
 button:hover {
     background: var(--primary-hover);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     box-shadow: var(--shadow-lg);
 }
 
 button:active {
-    transform: translateY(0);
+    transform: translateY(1px);
+    box-shadow: var(--shadow-sm);
 }
 
 .error-message {
-    color: #ef4444;
+    color: #ff6b6b;
     font-size: 13px;
     margin-top: 8px;
     display: none;
+    font-weight: 500;
 }
 
 .score-card {
     background: #fff;
-    border-radius: 16px;
+    border-radius: 20px;
     padding: 24px;
     margin-bottom: 16px;
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease;
+}
+
+.score-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
 }
 
 .score-info h3 {
-    font-size: 16px;
+    font-size: 17px;
     margin-bottom: 4px;
+    color: var(--text-main);
 }
 
 .score-info p {
@@ -143,20 +195,32 @@ button:active {
     font-size: 13px;
 }
 
+.score-comment {
+    background: #fff0f0 !important;
+    color: #e57373 !important;
+    border-radius: 12px !important;
+    margin-top: 10px !important;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+    border: 1px dashed #ffb7b2 !important;
+}
+
 .score-value {
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 32px;
+    font-weight: 800;
     color: var(--primary-color);
 }
 
 .back-btn {
-    background: #f3f4f6;
+    background: #f1f3f5;
     color: var(--text-main);
-    margin-top: 20px;
+    margin-top: 24px;
+    box-shadow: none;
 }
 
 .back-btn:hover {
-    background: #e5e7eb;
+    background: #e9ecef;
+    box-shadow: var(--shadow-sm);
 }
 
 .admin-link {
@@ -164,11 +228,14 @@ button:active {
     text-align: center;
     margin-top: 24px;
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: 14px;
     text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
 }
 
 .admin-link:hover {
+    color: var(--primary-hover);
     text-decoration: underline;
 }
 
@@ -177,18 +244,19 @@ button:active {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px;
+    padding: 16px 20px;
     background: #fff;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    border: 2px solid var(--border-color);
     margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
 }
 
 .switch {
     position: relative;
     display: inline-block;
-    width: 50px;
-    height: 28px;
+    width: 54px;
+    height: 30px;
 }
 
 .switch input {
@@ -201,7 +269,7 @@ button:active {
     position: absolute;
     cursor: pointer;
     top: 0; left: 0; right: 0; bottom: 0;
-    background-color: #ccc;
+    background-color: #e9ecef;
     transition: .4s;
     border-radius: 34px;
 }
@@ -209,19 +277,39 @@ button:active {
 .slider:before {
     position: absolute;
     content: "";
-    height: 20px;
-    width: 20px;
+    height: 22px;
+    width: 22px;
     left: 4px;
     bottom: 4px;
     background-color: white;
     transition: .4s;
     border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 input:checked + .slider {
-    background-color: var(--primary-color);
+    background-color: #a1c4fd; /* 마카롱 블루 */
 }
 
 input:checked + .slider:before {
-    transform: translateX(22px);
+    transform: translateX(24px);
+}
+
+.admin-section textarea,
+.admin-section input {
+    border-width: 2px;
+    border-color: #e5e7eb;
+}
+
+.admin-section textarea:focus,
+.admin-section input:focus {
+    border-color: #a1c4fd;
+    box-shadow: 0 0 0 4px rgba(161, 196, 253, 0.2);
+}
+
+.cute-cat {
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+    border-radius: 50%;
+    padding: 8px;
+    background: rgba(255,255,255,0.5);
 }

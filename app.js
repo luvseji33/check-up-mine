@@ -1,4 +1,22 @@
-const API_BASE = 'http://localhost:3000';
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA1zGws9l1_cwasuevW9nkqq1edyK1uD30",
+  authDomain: "todolist-ebd9d.firebaseapp.com",
+  projectId: "todolist-ebd9d",
+  storageBucket: "todolist-ebd9d.firebasestorage.app",
+  messagingSenderId: "195222605705",
+  appId: "1:195222605705:web:404f4038096a055734db58",
+  measurementId: "G-4B4NPHJXZT"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+const db = getFirestore(app);
+
 let state = {
     isOpen: true,
     students: []
@@ -9,16 +27,33 @@ const appDiv = document.getElementById('app');
 // 데이터 불러오기
 async function loadData() {
     try {
-        const settingsRes = await fetch(`${API_BASE}/settings`);
-        const settings = await settingsRes.json();
-        state.isOpen = settings.isOpen;
+        const settingsRef = doc(db, "settings", "config");
+        const settingsSnap = await getDoc(settingsRef);
+        if (settingsSnap.exists()) {
+            state.isOpen = settingsSnap.data().isOpen;
+        } else {
+            await setDoc(settingsRef, { isOpen: true });
+            state.isOpen = true;
+        }
 
-        const studentsRes = await fetch(`${API_BASE}/students`);
-        state.students = await studentsRes.json();
+        const studentsSnap = await getDocs(collection(db, "students"));
+        const tempStudents = [];
+        studentsSnap.forEach((doc) => {
+            tempStudents.push({ id: doc.id, ...doc.data() });
+        });
+        state.students = tempStudents;
     } catch (e) {
-        console.error("데이터베이스 연결 실패:", e);
+        console.error("Firebase 연결 에러:", e);
     }
 }
+
+// Global scope bindings for module mode
+window.handleLogin = handleLogin;
+window.renderAdminLogin = renderAdminLogin;
+window.renderLogin = renderLogin;
+window.handleAdminLogin = handleAdminLogin;
+window.toggleStatus = toggleStatus;
+window.bulkAddStudents = bulkAddStudents;
 
 async function renderLogin() {
     await loadData();
@@ -84,7 +119,7 @@ function renderScores(student) {
                 <div class="score-info">
                     <h3>${s.subject}</h3>
                     <p>수행평가 최종 점수</p>
-                    <div class="score-comment" style="margin-top: 8px; font-size: 14px; font-weight: 500; color: #4b5563; background: #f9fafb; padding: 8px; border-radius: 8px;">
+                    <div class="score-comment">
                         💬 ${comment}
                     </div>
                 </div>
@@ -119,7 +154,7 @@ function renderAdminLogin() {
             
             <div class="form-group">
                 <label for="admin-pw">비밀번호</label>
-                <input type="password" id="admin-pw" placeholder="비밀번호 입력">
+                <input type="password" id="admin-pw" placeholder="비밀번호 입력" autocomplete="new-password">
             </div>
             <p id="admin-error" class="error-message">비밀번호가 틀렸습니다.</p>
             
@@ -131,7 +166,7 @@ function renderAdminLogin() {
 
 function handleAdminLogin() {
     const pw = document.getElementById('admin-pw').value;
-    if (pw === '1234') {
+    if (pw === '1023') {
         renderAdminDashboard();
     } else {
         document.getElementById('admin-error').style.display = 'block';
@@ -159,14 +194,12 @@ async function renderAdminDashboard() {
             </div>
 
             <div class="admin-section" style="background: #fff; padding: 16px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 16px;">
-                <h3 style="margin-bottom: 12px; font-size: 15px;">학생 명단 추가</h3>
-                <div class="add-student-form">
-                    <input type="text" id="new-name" placeholder="이름" style="margin-bottom: 8px;">
-                    <input type="number" id="new-number" placeholder="번호" style="margin-bottom: 8px;">
-                    <input type="text" id="new-subject" placeholder="과목명 (예: 수학)" style="margin-bottom: 8px;">
-                    <input type="number" id="new-score" placeholder="점수" style="margin-bottom: 12px;">
-                    <button onclick="addStudent()" style="background: var(--text-main); font-size: 14px; padding: 10px;">학생 추가하기</button>
-                </div>
+                <h3 style="margin-bottom: 12px; font-size: 15px;">일괄 학생 추가 (엑셀 복사/붙여넣기)</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                    이름, 번호, 과목명, 점수 순서로 쉼표(,)나 탭(Tab)으로 구분하여 여러 명을 한 번에 입력하세요. 엑셀에서 복사해 바로 붙여넣을 수 있습니다.
+                </p>
+                <textarea id="bulk-input" rows="5" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px; font-family: inherit; font-size: 13px;" placeholder="예시:\n홍길동, 1, 수학, 95\n이영희, 3, 과학, 88"></textarea>
+                <button onclick="bulkAddStudents()" style="background: var(--text-main); font-size: 14px; padding: 10px;">명단 일괄 추가하기</button>
             </div>
             
             <div class="admin-section" style="margin-bottom: 24px;">
@@ -188,58 +221,70 @@ async function renderAdminDashboard() {
 async function toggleStatus(checkbox) {
     const newStatus = checkbox.checked;
     try {
-        await fetch(`${API_BASE}/settings`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ isOpen: newStatus })
-        });
+        const settingsRef = doc(db, "settings", "config");
+        await setDoc(settingsRef, { isOpen: newStatus });
         state.isOpen = newStatus;
         alert(state.isOpen ? '점수 조회가 활성화되었습니다.' : '점수 조회가 비활성화되었습니다.');
     } catch (e) {
-        alert("상태 변경 실패. 서버를 확인해주세요.");
+        alert("상태 변경 실패. Firebase 설정 및 규칙을 확인해주세요.");
         checkbox.checked = !newStatus;
+        console.error(e);
     }
 }
 
-async function addStudent() {
-    const name = document.getElementById('new-name').value.trim();
-    const number = document.getElementById('new-number').value.trim();
-    const subject = document.getElementById('new-subject').value.trim();
-    const score = parseInt(document.getElementById('new-score').value.trim());
-
-    if (!name || !number || !subject || isNaN(score)) {
-        alert("모든 필드를 올바르게 입력해주세요.");
+async function bulkAddStudents() {
+    const text = document.getElementById('bulk-input').value.trim();
+    if (!text) {
+        alert("추가할 명단과 점수를 입력해주세요.");
         return;
     }
 
-    // 이름과 학번이 같은 학생이 이미 있는지 확인 (점수 추가)
-    const existing = state.students.find(s => s.name === name && String(s.number) === String(number));
-    
-    try {
-        if (existing) {
-            existing.scores.push({ subject, score });
-            await fetch(`${API_BASE}/students/${existing.id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(existing)
-            });
-        } else {
-            const newStudent = {
-                name,
-                number,
-                scores: [{ subject, score }]
-            };
-            await fetch(`${API_BASE}/students`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(newStudent)
-            });
+    const lines = text.split('\n');
+    let successCount = 0;
+    let failCount = 0;
+
+    for (const line of lines) {
+        const parts = line.split(/[,\t]+/).map(p => p.trim()).filter(p => p);
+        if (parts.length < 4) {
+            failCount++;
+            continue;
         }
-        alert('학생 성적이 성공적으로 추가되었습니다!');
-        renderAdminDashboard(); // 새로고침
-    } catch (e) {
-        alert("학생 추가 실패. 서버를 확인해주세요.");
+
+        const [name, number, subject, scoreStr] = parts;
+        const score = parseInt(scoreStr);
+
+        if (isNaN(score)) {
+            failCount++;
+            continue;
+        }
+
+        const existing = state.students.find(s => s.name === name && String(s.number) === String(number));
+        
+        try {
+            if (existing) {
+                existing.scores.push({ subject, score });
+                const studentRef = doc(db, "students", existing.id);
+                await updateDoc(studentRef, { scores: existing.scores });
+            } else {
+                const newStudent = {
+                    name,
+                    number,
+                    scores: [{ subject, score }]
+                };
+                const docRef = await addDoc(collection(db, "students"), newStudent);
+                newStudent.id = docRef.id;
+                state.students.push(newStudent);
+            }
+            successCount++;
+        } catch (e) {
+            console.error("학생 추가 오류:", e);
+            failCount++;
+        }
     }
+
+    alert(`일괄 추가 완료!\n성공: ${successCount}건\n실패(또는 무시): ${failCount}건`);
+    document.getElementById('bulk-input').value = '';
+    renderAdminDashboard();
 }
 
 // 시작
