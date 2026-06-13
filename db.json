@@ -1,0 +1,33 @@
+{
+  "students": [
+    {
+      "id": 1,
+      "name": "홍길동",
+      "number": "1",
+      "scores": [
+        { "subject": "수학 기말평가", "score": 95 },
+        { "subject": "영어 말하기", "score": 88 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "김철수",
+      "number": "2",
+      "scores": [
+        { "subject": "수학 기말평가", "score": 78 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "이영희",
+      "number": "3",
+      "scores": [
+        { "subject": "수학 기말평가", "score": 100 },
+        { "subject": "영어 말하기", "score": 92 }
+      ]
+    }
+  ],
+  "settings": {
+    "isOpen": true
+  }
+}
